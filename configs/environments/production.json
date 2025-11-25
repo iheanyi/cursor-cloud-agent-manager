@@ -1,0 +1,25 @@
+{
+  "environment": "production",
+  "namespace": "cursor-prod",
+  "replicas": 3,
+  "auto_scaling": true,
+  "min_replicas": 2,
+  "max_replicas": 10,
+  "logging_level": "warn",
+  "monitoring": {
+    "enabled": true,
+    "metrics_endpoint": "/metrics",
+    "alerts_enabled": true,
+    "sla_tracking": true
+  },
+  "network": {
+    "public": true,
+    "ingress_enabled": true,
+    "domain_prefix": "api",
+    "rate_limiting": true
+  },
+  "security": {
+    "tls_enabled": true,
+    "authentication_required": true
+  }
+}

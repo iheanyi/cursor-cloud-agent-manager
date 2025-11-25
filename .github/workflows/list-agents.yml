@@ -1,0 +1,33 @@
+name: List Active Agents
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: List active agents
+        run: |
+          echo "# Active Cursor Cloud Agents"
+          echo ""
+          if [ -d "deployments" ]; then
+            for file in deployments/*.json; do
+              if [ -f "$file" ]; then
+                echo "## $(basename $file)"
+                cat "$file" | python3 -m json.tool
+                echo ""
+              fi
+            done
+          else
+            echo "No active deployments found."
+          fi
+
+      - name: Generate status report
+        run: |
+          python3 scripts/status_report.py

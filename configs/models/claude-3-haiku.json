@@ -1,0 +1,17 @@
+{
+  "model": "claude-3-haiku",
+  "provider": "anthropic",
+  "configuration": {
+    "temperature": 0.7,
+    "max_tokens": 4096,
+    "top_p": 1.0
+  },
+  "capabilities": [
+    "code_generation",
+    "code_analysis",
+    "debugging"
+  ],
+  "context_window": 200000,
+  "recommended_memory": 1024,
+  "recommended_cpu": 1
+}

@@ -1,0 +1,112 @@
+name: Deploy Cursor Cloud Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_name:
+        description: 'Name for the Cursor Cloud agent'
+        required: true
+        type: string
+      model_config:
+        description: 'AI model configuration to use'
+        required: true
+        type: choice
+        options:
+          - gpt-4-turbo
+          - gpt-4
+          - claude-3-opus
+          - claude-3-sonnet
+          - claude-3-haiku
+          - gemini-pro
+          - custom
+      custom_model:
+        description: 'Custom model name (if model_config is custom)'
+        required: false
+        type: string
+      environment:
+        description: 'Deployment environment'
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      memory_limit:
+        description: 'Memory limit (MB)'
+        required: false
+        default: '2048'
+        type: string
+      cpu_limit:
+        description: 'CPU limit (cores)'
+        required: false
+        default: '2'
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up configuration
+        id: config
+        run: |
+          MODEL="${{ github.event.inputs.model_config }}"
+          if [ "$MODEL" = "custom" ]; then
+            MODEL="${{ github.event.inputs.custom_model }}"
+          fi
+          echo "model=$MODEL" >> $GITHUB_OUTPUT
+          echo "agent_name=${{ github.event.inputs.agent_name }}" >> $GITHUB_OUTPUT
+          echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+
+      - name: Load model configuration
+        run: |
+          CONFIG_FILE="configs/models/${{ steps.config.outputs.model }}.json"
+          if [ -f "$CONFIG_FILE" ]; then
+            echo "Using configuration from $CONFIG_FILE"
+            cat "$CONFIG_FILE"
+          else
+            echo "Using default configuration template"
+            cat configs/models/default.json
+          fi
+
+      - name: Generate deployment manifest
+        run: |
+          python3 scripts/generate_manifest.py \
+            --name "${{ steps.config.outputs.agent_name }}" \
+            --model "${{ steps.config.outputs.model }}" \
+            --environment "${{ steps.config.outputs.environment }}" \
+            --memory "${{ github.event.inputs.memory_limit }}" \
+            --cpu "${{ github.event.inputs.cpu_limit }}"
+
+      - name: Deploy agent
+        run: |
+          echo "Deploying agent: ${{ steps.config.outputs.agent_name }}"
+          echo "Model: ${{ steps.config.outputs.model }}"
+          echo "Environment: ${{ steps.config.outputs.environment }}"
+          # Add your actual deployment commands here
+          # Example: ./scripts/deploy.sh manifest.json
+
+      - name: Create deployment record
+        run: |
+          mkdir -p deployments
+          cat > "deployments/${{ steps.config.outputs.agent_name }}-$(date +%Y%m%d-%H%M%S).json" << EOF
+          {
+            "agent_name": "${{ steps.config.outputs.agent_name }}",
+            "model": "${{ steps.config.outputs.model }}",
+            "environment": "${{ steps.config.outputs.environment }}",
+            "memory_limit": "${{ github.event.inputs.memory_limit }}",
+            "cpu_limit": "${{ github.event.inputs.cpu_limit }}",
+            "deployed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "deployed_by": "${{ github.actor }}"
+          }
+          EOF
+
+      - name: Upload deployment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-manifest
+          path: |
+            manifest.json
+            deployments/*.json

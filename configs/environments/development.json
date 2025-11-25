@@ -1,0 +1,15 @@
+{
+  "environment": "development",
+  "namespace": "cursor-dev",
+  "replicas": 1,
+  "auto_scaling": false,
+  "logging_level": "debug",
+  "monitoring": {
+    "enabled": true,
+    "metrics_endpoint": "/metrics"
+  },
+  "network": {
+    "public": false,
+    "ingress_enabled": false
+  }
+}

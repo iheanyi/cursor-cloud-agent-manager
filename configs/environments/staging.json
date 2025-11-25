@@ -1,0 +1,19 @@
+{
+  "environment": "staging",
+  "namespace": "cursor-staging",
+  "replicas": 2,
+  "auto_scaling": true,
+  "min_replicas": 1,
+  "max_replicas": 3,
+  "logging_level": "info",
+  "monitoring": {
+    "enabled": true,
+    "metrics_endpoint": "/metrics",
+    "alerts_enabled": true
+  },
+  "network": {
+    "public": true,
+    "ingress_enabled": true,
+    "domain_prefix": "staging"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "model": "gemini-pro",
+  "provider": "google",
+  "configuration": {
+    "temperature": 0.7,
+    "max_output_tokens": 2048,
+    "top_p": 0.95,
+    "top_k": 40
+  },
+  "capabilities": [
+    "code_generation",
+    "code_analysis",
+    "debugging",
+    "refactoring"
+  ],
+  "context_window": 32760,
+  "recommended_memory": 2048,
+  "recommended_cpu": 2
+}

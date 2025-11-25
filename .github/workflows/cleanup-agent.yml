@@ -1,0 +1,36 @@
+name: Cleanup Cursor Cloud Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_name:
+        description: 'Name of the agent to cleanup'
+        required: true
+        type: string
+      environment:
+        description: 'Environment to cleanup from'
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cleanup agent
+        run: |
+          echo "Cleaning up agent: ${{ github.event.inputs.agent_name }}"
+          echo "Environment: ${{ github.event.inputs.environment }}"
+          # Add your cleanup commands here
+
+      - name: Archive deployment records
+        run: |
+          mkdir -p archived
+          mv deployments/${{ github.event.inputs.agent_name }}-*.json archived/ 2>/dev/null || true
+          echo "Deployment records archived"
